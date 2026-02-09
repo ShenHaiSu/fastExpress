@@ -1,4 +1,4 @@
-import { dbManager } from '@/database/index';
+import { dbManager } from "@/database/index";
 
 // #region 任务数据模型
 
@@ -23,14 +23,8 @@ export class TaskModel {
       INSERT INTO sys_task (task_no, task_type, worker_file_name, payload_path, task_status, created_at)
       VALUES (?, ?, ?, ?, 'PENDING', ?)
     `;
-    const result = await db.run(sql, [
-      data.task_no,
-      data.task_type,
-      data.worker_file_name,
-      data.payload_path,
-      new Date(),
-    ]);
-    
+    const result = await db.run(sql, [data.task_no, data.task_type, data.worker_file_name, data.payload_path, new Date()]);
+
     return result.lastID!;
   }
 

@@ -1,4 +1,4 @@
-import { dbManager } from '@/database/index';
+import { dbManager } from "@/database/index";
 
 export interface RoleEntity {
   id: number;
@@ -22,10 +22,12 @@ export class RoleModel {
 
   public static async create(data: Partial<RoleEntity>): Promise<number> {
     const db = await dbManager.getSqlite();
-    const result = await db.run(
-      "INSERT INTO sys_roles (name, code, description, created_at) VALUES (?, ?, ?, ?)",
-      [data.name, data.code, data.description, new Date()]
-    );
+    const result = await db.run("INSERT INTO sys_roles (name, code, description, created_at) VALUES (?, ?, ?, ?)", [
+      data.name,
+      data.code,
+      data.description,
+      new Date(),
+    ]);
     return result.lastID!;
   }
 
@@ -45,7 +47,7 @@ export class RoleModel {
       `SELECT p.* FROM sys_permissions p 
        JOIN sys_role_permissions rp ON p.id = rp.permission_id 
        WHERE rp.role_id = ?`,
-      [roleId]
+      [roleId],
     );
   }
 }

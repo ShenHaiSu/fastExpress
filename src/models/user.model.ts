@@ -1,5 +1,5 @@
-import { dbManager } from '@/database/index';
-import { AppError } from '@/middlewares/error-handler';
+import { dbManager } from "@/database/index";
+import { AppError } from "@/middlewares/error-handler";
 
 export interface UserEntity {
   id: number;
@@ -30,7 +30,7 @@ export class UserModel {
     const result = await db.run(
       `INSERT INTO sys_users (username, password, nickname, email, created_at, updated_at) 
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [data.username, data.password, data.nickname, data.email, new Date(), new Date()]
+      [data.username, data.password, data.nickname, data.email, new Date(), new Date()],
     );
     return result.lastID!;
   }
@@ -43,9 +43,9 @@ export class UserModel {
        JOIN sys_role_permissions rp ON p.id = rp.permission_id
        JOIN sys_user_roles ur ON rp.role_id = ur.role_id
        WHERE ur.user_id = ?`,
-      [userId]
+      [userId],
     );
-    return rows.map(row => row.code);
+    return rows.map((row) => row.code);
   }
 
   public static async assignRole(userId: number, roleId: number): Promise<void> {
@@ -62,17 +62,26 @@ export class UserModel {
     const db = await dbManager.getSqlite();
     const sets: string[] = [];
     const params: any[] = [];
-    
-    if (data.nickname !== undefined) { sets.push("nickname = ?"); params.push(data.nickname); }
-    if (data.email !== undefined) { sets.push("email = ?"); params.push(data.email); }
-    if (data.is_active !== undefined) { sets.push("is_active = ?"); params.push(data.is_active ? 1 : 0); }
-    
+
+    if (data.nickname !== undefined) {
+      sets.push("nickname = ?");
+      params.push(data.nickname);
+    }
+    if (data.email !== undefined) {
+      sets.push("email = ?");
+      params.push(data.email);
+    }
+    if (data.is_active !== undefined) {
+      sets.push("is_active = ?");
+      params.push(data.is_active ? 1 : 0);
+    }
+
     if (sets.length === 0) return;
-    
+
     sets.push("updated_at = ?");
     params.push(new Date());
     params.push(id);
-    
+
     await db.run(`UPDATE sys_users SET ${sets.join(", ")} WHERE id = ?`, params);
   }
 

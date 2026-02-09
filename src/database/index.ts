@@ -4,13 +4,13 @@ import { Pool as PgPool } from "pg";
 import sqlite3 from "sqlite3";
 import { Database, open } from "sqlite";
 import path from "path";
-import fs from 'fs';
+import fs from "fs";
 
 // #region Database Manager
 
 export class DatabaseManager {
   private static instance: DatabaseManager;
-  
+
   private mysqlPool: MySqlPool | null = null;
   private pgPool: PgPool | null = null;
   private sqliteConnections: Map<string, Database> = new Map();
@@ -69,29 +69,30 @@ export class DatabaseManager {
 
   public async getSqlite(filename?: string): Promise<Database> {
     const dbName = filename || this.config.SQLITE.MAIN_DB_NAME;
-    
+
     if (this.sqliteConnections.has(dbName)) {
       return this.sqliteConnections.get(dbName)!;
     }
 
     if (!this.config.SQLITE.OPEN_USE) {
-        throw new Error("SQLite is not enabled.");
+      throw new Error("SQLite is not enabled.");
     }
 
     // Ensure dir exists
     const dbDir = path.resolve(process.cwd(), this.config.SQLITE.DB_DIR);
     if (!fs.existsSync(dbDir)) {
-        fs.mkdirSync(dbDir, { recursive: true });
+      fs.mkdirSync(dbDir, { recursive: true });
     }
 
     const dbPath = path.join(dbDir, dbName);
-    
+
     const db = await open({
       filename: dbPath,
       driver: sqlite3.Database,
     });
 
     this.sqliteConnections.set(dbName, db);
+
     return db;
   }
 
@@ -99,7 +100,7 @@ export class DatabaseManager {
     if (this.mysqlPool) await this.mysqlPool.end();
     if (this.pgPool) await this.pgPool.end();
     for (const db of this.sqliteConnections.values()) {
-        await db.close();
+      await db.close();
     }
   }
 }

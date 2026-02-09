@@ -1,4 +1,4 @@
-import { dbManager } from '@/database/index';
+import { dbManager } from "@/database/index";
 
 export interface PermissionEntity {
   id: number;
@@ -16,10 +16,12 @@ export class PermissionModel {
 
   public static async create(data: Partial<PermissionEntity>): Promise<number> {
     const db = await dbManager.getSqlite();
-    const result = await db.run(
-      "INSERT INTO sys_permissions (name, code, description, created_at) VALUES (?, ?, ?, ?)",
-      [data.name, data.code, data.description, new Date()]
-    );
+    const result = await db.run("INSERT INTO sys_permissions (name, code, description, created_at) VALUES (?, ?, ?, ?)", [
+      data.name,
+      data.code,
+      data.description,
+      new Date(),
+    ]);
     return result.lastID!;
   }
 
