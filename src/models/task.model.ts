@@ -1,4 +1,4 @@
-import { dbInstance } from '@/database/index';
+import { dbManager } from '@/database/index';
 
 // #region 任务数据模型
 
@@ -18,12 +18,12 @@ export class TaskModel {
    * @param data 任务数据
    */
   public static async create(data: TaskCreateInput): Promise<number> {
-    const db = dbInstance();
+    const db = await dbManager.getSqlite();
     const sql = `
       INSERT INTO sys_task (task_no, task_type, worker_file_name, payload_path, task_status, created_at)
       VALUES (?, ?, ?, ?, 'PENDING', ?)
     `;
-    const result = await db.execute(sql, [
+    const result = await db.run(sql, [
       data.task_no,
       data.task_type,
       data.worker_file_name,
@@ -31,8 +31,7 @@ export class TaskModel {
       new Date(),
     ]);
     
-    // SQLite 和 MySQL 的返回结果结构不同，这里简单处理
-    return result.insertId || result.lastID;
+    return result.lastID!;
   }
 
   /**
@@ -40,9 +39,9 @@ export class TaskModel {
    * @param id 任务 ID
    */
   public static async getById(id: number): Promise<any> {
-    const db = dbInstance();
-    const rows = await db.query("SELECT * FROM sys_task WHERE id = ?", [id]);
-    return rows[0];
+    const db = await dbManager.getSqlite();
+    const row = await db.get("SELECT * FROM sys_task WHERE id = ?", [id]);
+    return row;
   }
 }
 

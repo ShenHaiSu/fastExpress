@@ -1,13 +1,26 @@
+export interface DatabaseConfig {
+  HOST?: string;
+  PORT?: number;
+  USER?: string;
+  PASSWORD?: string;
+  DB_NAME?: string;
+  OPEN_USE: boolean;
+}
+
+export interface SqliteConfig {
+  DB_DIR: string;
+  MAIN_DB_NAME: string;
+  OPEN_USE: boolean;
+}
+
 export interface AppConfig {
   PORT: number;
   NODE_ENV: string;
-  DB_TYPE: 'mysql' | 'postgres' | 'sqlite';
-  DB_HOST?: string;
-  DB_PORT?: number;
-  DB_USER?: string;
-  DB_PASSWORD?: string;
-  DB_NAME?: string;
-  DB_SQLITE_PATH?: string;
+  
+  MYSQL: DatabaseConfig;
+  PGSQL: DatabaseConfig;
+  SQLITE: SqliteConfig;
+
   MAX_WORKERS: number;
   TASK_PAYLOAD_DIR: string;
   TASK_OUTPUT_DIR: string;

@@ -1,10 +1,10 @@
 import 'tsconfig-paths/register';
-import app from './app';
-import { config } from './config/env';
-import { SchemaSyncService } from './database/schemaIndex';
-import { DatabaseProvider } from './database/index';
-import { TaskManager } from './services/task/task-manager';
-import { log } from './utils/logger';
+import app from '@/app';
+import { config } from '@/config/env';
+import { SchemaSyncService } from '@/database/schemaIndex';
+import { dbManager } from '@/database/index';
+import { TaskManager } from '@/services/task/task-manager';
+import { log } from '@/utils/logger';
 import https from 'https';
 import fs from 'fs';
 import path from 'path';
@@ -39,7 +39,7 @@ async function bootstrap() {
     log.info('[Server] Starting bootstrap process...');
 
     // 1. 初始化数据库运行时驱动
-    DatabaseProvider.init(config);
+    await dbManager.init(config);
     log.info('[Database] Runtime driver initialized.');
 
     // 2. 执行架构同步 (DDL)

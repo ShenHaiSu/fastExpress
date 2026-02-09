@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { errorHandler } from './middlewares/error-handler';
+import { errorHandler } from '@/middlewares/error-handler';
 
 const app = express();
 
@@ -18,7 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // #region 路由配置
 
-import taskRoutes from './routes/task.route';
+import taskRoutes from '@/routes/task.route';
 
 app.get('/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date() });

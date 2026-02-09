@@ -2,153 +2,108 @@ import { AppConfig } from "@/interfaces/config";
 import mysql, { Pool as MySqlPool } from "mysql2/promise";
 import { Pool as PgPool } from "pg";
 import sqlite3 from "sqlite3";
-import { Database } from "sqlite";
-import { open } from "sqlite";
+import { Database, open } from "sqlite";
+import path from "path";
+import fs from 'fs';
 
-// #region 运行时数据库驱动接口
+// #region Database Manager
 
-/**
- * 统一的数据库驱动接口，保留原生 SQL 执行能力
- */
-export interface DbDriver {
-  query<T = any>(sql: string, params?: any[]): Promise<T[]>;
-  execute(sql: string, params?: any[]): Promise<any>;
-  close(): Promise<void>;
-}
+export class DatabaseManager {
+  private static instance: DatabaseManager;
+  
+  private mysqlPool: MySqlPool | null = null;
+  private pgPool: PgPool | null = null;
+  private sqliteConnections: Map<string, Database> = new Map();
+  private config!: AppConfig;
 
-// #endregion
+  private constructor() {}
 
-// #region 各数据库驱动实现
+  public static getInstance(): DatabaseManager {
+    if (!DatabaseManager.instance) {
+      DatabaseManager.instance = new DatabaseManager();
+    }
+    return DatabaseManager.instance;
+  }
 
-/**
- * MySQL 驱动实现
- */
-class MySqlDriver implements DbDriver {
-  private pool: MySqlPool;
-  constructor(config: AppConfig) {
-    this.pool = mysql.createPool({
-      host: config.DB_HOST,
-      port: config.DB_PORT,
-      user: config.DB_USER,
-      password: config.DB_PASSWORD,
-      database: config.DB_NAME,
-      waitForConnections: true,
-      connectionLimit: 10,
-    });
-  }
-  async query<T = any>(sql: string, params?: any[]): Promise<T[]> {
-    const [rows] = await this.pool.execute(sql, params);
-    return rows as T[];
-  }
-  async execute(sql: string, params?: any[]): Promise<any> {
-    return await this.pool.execute(sql, params);
-  }
-  async close() {
-    await this.pool.end();
-  }
-}
-
-/**
- * PostgreSQL 驱动实现
- */
-class PgDriver implements DbDriver {
-  private pool: PgPool;
-  constructor(config: AppConfig) {
-    this.pool = new PgPool({
-      host: config.DB_HOST,
-      port: config.DB_PORT,
-      user: config.DB_USER,
-      password: config.DB_PASSWORD,
-      database: config.DB_NAME,
-    });
-  }
-  async query<T = any>(sql: string, params?: any[]): Promise<T[]> {
-    // 自动将 ? 转换为 $1, $2 等
-    const formattedSql = this.formatSql(sql);
-    const result = await this.pool.query(formattedSql, params);
-    return result.rows as T[];
-  }
-  async execute(sql: string, params?: any[]): Promise<any> {
-    const formattedSql = this.formatSql(sql);
-    return await this.pool.query(formattedSql, params);
-  }
-  private formatSql(sql: string): string {
-    let index = 1;
-    return sql.replace(/\?/g, () => `$${index++}`);
-  }
-  async close() {
-    await this.pool.end();
-  }
-}
-
-/**
- * SQLite 驱动实现
- */
-class SqliteDriver implements DbDriver {
-  private db?: Database;
-  private config: AppConfig;
-  constructor(config: AppConfig) {
+  public async init(config: AppConfig): Promise<void> {
     this.config = config;
-  }
-  private async ensureDb() {
-    if (!this.db) {
-      this.db = await open({
-        filename: this.config.DB_SQLITE_PATH || "./data/database.sqlite",
-        driver: sqlite3.Database,
+
+    // Initialize MySQL if enabled
+    if (config.MYSQL.OPEN_USE) {
+      this.mysqlPool = mysql.createPool({
+        host: config.MYSQL.HOST,
+        port: config.MYSQL.PORT,
+        user: config.MYSQL.USER,
+        password: config.MYSQL.PASSWORD,
+        database: config.MYSQL.DB_NAME,
+        waitForConnections: true,
+        connectionLimit: 10,
       });
     }
-    return this.db;
+
+    // Initialize Postgres if enabled
+    if (config.PGSQL.OPEN_USE) {
+      this.pgPool = new PgPool({
+        host: config.PGSQL.HOST,
+        port: config.PGSQL.PORT,
+        user: config.PGSQL.USER,
+        password: config.PGSQL.PASSWORD,
+        database: config.PGSQL.DB_NAME,
+      });
+    }
   }
-  async query<T = any>(sql: string, params?: any[]): Promise<T[]> {
-    const db = await this.ensureDb();
-    return await db.all(sql, params || []);
+
+  public getMysql(): MySqlPool {
+    if (!this.mysqlPool) {
+      throw new Error("MySQL is not enabled or initialized.");
+    }
+    return this.mysqlPool;
   }
-  async execute(sql: string, params?: any[]): Promise<any> {
-    const db = await this.ensureDb();
-    return await db.run(sql, params || []);
+
+  public getPgsql(): PgPool {
+    if (!this.pgPool) {
+      throw new Error("PostgreSQL is not enabled or initialized.");
+    }
+    return this.pgPool;
   }
-  async close() {
-    if (this.db) {
-      await this.db.close();
+
+  public async getSqlite(filename?: string): Promise<Database> {
+    const dbName = filename || this.config.SQLITE.MAIN_DB_NAME;
+    
+    if (this.sqliteConnections.has(dbName)) {
+      return this.sqliteConnections.get(dbName)!;
+    }
+
+    if (!this.config.SQLITE.OPEN_USE) {
+        throw new Error("SQLite is not enabled.");
+    }
+
+    // Ensure dir exists
+    const dbDir = path.resolve(process.cwd(), this.config.SQLITE.DB_DIR);
+    if (!fs.existsSync(dbDir)) {
+        fs.mkdirSync(dbDir, { recursive: true });
+    }
+
+    const dbPath = path.join(dbDir, dbName);
+    
+    const db = await open({
+      filename: dbPath,
+      driver: sqlite3.Database,
+    });
+
+    this.sqliteConnections.set(dbName, db);
+    return db;
+  }
+
+  public async closeAll(): Promise<void> {
+    if (this.mysqlPool) await this.mysqlPool.end();
+    if (this.pgPool) await this.pgPool.end();
+    for (const db of this.sqliteConnections.values()) {
+        await db.close();
     }
   }
 }
 
-// #endregion
-
-// #region 数据库提供者 (工厂模式)
-
-/**
- * 数据库驱动工厂
- */
-export class DatabaseProvider {
-  private static instance: DbDriver;
-
-  public static init(config: AppConfig): DbDriver {
-    switch (config.DB_TYPE) {
-      case "mysql":
-        this.instance = new MySqlDriver(config);
-        break;
-      case "postgres":
-        this.instance = new PgDriver(config);
-        break;
-      case "sqlite":
-      default:
-        this.instance = new SqliteDriver(config);
-        break;
-    }
-    return this.instance;
-  }
-
-  public static getInstance(): DbDriver {
-    if (!this.instance) {
-      throw new Error("Database not initialized. Call DatabaseProvider.init(config) first.");
-    }
-    return this.instance;
-  }
-}
-
-// 导出便捷访问实例
-export const dbInstance = () => DatabaseProvider.getInstance();
+export const dbManager = DatabaseManager.getInstance();
 
 // #endregion

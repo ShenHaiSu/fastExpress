@@ -1,5 +1,6 @@
 # custom
 data/*
+.trae/documents/*
 
 
 # Logs
@@ -138,3 +139,4 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+

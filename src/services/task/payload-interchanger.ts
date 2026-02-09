@@ -2,7 +2,7 @@ import fs from "fs-extra";
 import path from "path";
 import { v4 as uuidv4 } from "uuid";
 import { config } from "@/config/env";
-import { log } from "../../utils/logger";
+import { log } from "@/utils/logger";
 
 // #region 载荷中转服务
 

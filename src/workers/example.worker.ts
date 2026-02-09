@@ -19,7 +19,7 @@ process.on("message", async (msg: any) => {
 
       // 2. 初始化环境 (使用载荷中注入的 envPath)
       const config = loadConfig(payload.envPath);
-      workerDb.init(config);
+      await workerDb.init(config);
 
       // 3. 初始化日志
       logger = new WorkerLogger(taskId, config.LOG_DIR);

@@ -6,6 +6,8 @@ import { Knex } from "knex";
  * 任务表架构同步类
  */
 export class TaskSchemaSync {
+  public static readonly targetDb: "mysql" | "pgsql" | "sqlite" = "sqlite";
+
   constructor(private knex: Knex) {}
 
   public async sync(): Promise<void> {

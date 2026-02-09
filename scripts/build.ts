@@ -6,8 +6,9 @@ import { glob } from 'glob';
 // #region 构建脚本
 
 async function build() {
+  const isDev = process.argv.includes('--dev') || process.env.NODE_ENV === 'development';
   const start = Date.now();
-  console.log('[Build] Starting production build...');
+  console.log(`[Build] Starting ${isDev ? 'development' : 'production'} build...`);
 
   const distPath = path.resolve(process.cwd(), 'dist');
   
@@ -35,10 +36,10 @@ async function build() {
       outbase: 'src',
       format: 'cjs',
       sourcemap: true,
-      minify: process.env.NODE_ENV === 'production',
+      minify: !isDev,
       packages: 'external', // 外部依赖不打包
       define: {
-        'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'production'),
+        'process.env.NODE_ENV': JSON.stringify(isDev ? 'development' : 'production'),
       },
     });
 

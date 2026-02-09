@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import { log } from "../utils/logger";
+import { log } from "@/utils/logger";
+import { ZodError } from 'zod';
 
 // #region 全局错误处理中间件
 
@@ -7,6 +8,15 @@ import { log } from "../utils/logger";
  * 统一错误处理
  */
 export const errorHandler = (err: any, req: Request, res: Response, next: NextFunction) => {
+  // 处理 Zod 校验错误
+  if (err instanceof ZodError) {
+    return res.status(400).json({
+      success: false,
+      message: 'Validation Error',
+      errors: err.issues,
+    });
+  }
+
   log.error("[Error] Global Error Handler:", err);
 
   const status = err.status || 500;

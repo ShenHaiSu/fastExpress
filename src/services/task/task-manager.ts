@@ -1,7 +1,7 @@
 import { fork, ChildProcess } from 'child_process';
 import path from 'path';
 import { config } from '@/config/env';
-import { dbInstance } from '@/database/index';
+import { dbManager } from '@/database/index';
 
 // #region 任务管理器
 
@@ -43,8 +43,8 @@ export class TaskManager {
     }
 
     // 查询待执行的任务
-    const db = dbInstance();
-    const tasks = await db.query(
+    const db = await dbManager.getSqlite();
+    const tasks = await db.all(
       "SELECT * FROM sys_task WHERE task_status = 'PENDING' ORDER BY created_at ASC LIMIT ?",
       [this.maxWorkers - this.activeTasks.size]
     );
@@ -58,10 +58,10 @@ export class TaskManager {
    * 启动子进程执行任务
    */
   private async startTask(task: any): Promise<void> {
-    const db = dbInstance();
+    const db = await dbManager.getSqlite();
     
     // 更新任务状态为运行中
-    await db.execute(
+    await db.run(
       "UPDATE sys_task SET task_status = 'RUNNING', started_at = ? WHERE id = ?",
       [new Date(), task.id]
     );
@@ -105,15 +105,15 @@ export class TaskManager {
    * 处理子进程反馈的消息
    */
   private async handleWorkerMessage(msg: any): Promise<void> {
-    const db = dbInstance();
+    const db = await dbManager.getSqlite();
     const { type, taskId } = msg;
 
     switch (type) {
       case 'PROGRESS':
-        await db.execute("UPDATE sys_task SET progress = ? WHERE id = ?", [msg.progress, taskId]);
+        await db.run("UPDATE sys_task SET progress = ? WHERE id = ?", [msg.progress, taskId]);
         break;
       case 'DONE':
-        await db.execute(
+        await db.run(
           "UPDATE sys_task SET task_status = 'COMPLETED', progress = 100, completed_at = ? WHERE id = ?",
           [new Date(), taskId]
         );
@@ -122,7 +122,7 @@ export class TaskManager {
         await this.handleWorkerError(taskId, msg.message);
         break;
       case 'OUTPUT_FILE':
-        await db.execute("UPDATE sys_task SET output_path = ? WHERE id = ?", [msg.filePath, taskId]);
+        await db.run("UPDATE sys_task SET output_path = ? WHERE id = ?", [msg.filePath, taskId]);
         break;
     }
   }
@@ -131,8 +131,8 @@ export class TaskManager {
    * 处理任务异常
    */
   private async handleWorkerError(taskId: number, message: string): Promise<void> {
-    const db = dbInstance();
-    await db.execute(
+    const db = await dbManager.getSqlite();
+    await db.run(
       "UPDATE sys_task SET task_status = 'FAILED', error_message = ?, completed_at = ? WHERE id = ?",
       [message, new Date(), taskId]
     );
