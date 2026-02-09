@@ -30,8 +30,16 @@ import authRoutes from '@/routes/auth.route';
 import userRoutes from '@/routes/user.route';
 import roleRoutes from '@/routes/role.route';
 import permissionRoutes from '@/routes/permission.route';
+import { authMiddleware } from '@/middlewares/auth.middleware';
 
+// 1. 公开路由 (无需鉴权)
 app.use('/api/auth', authRoutes);
+
+// 2. 全局鉴权中间件 (后续路由均需鉴权)
+// 解析 Token 并将用户信息挂载到 req.user，同时注入 req.permissions
+app.use(authMiddleware);
+
+// 3. 受保护路由
 app.use('/api/users', userRoutes);
 app.use('/api/roles', roleRoutes);
 app.use('/api/permissions', permissionRoutes);

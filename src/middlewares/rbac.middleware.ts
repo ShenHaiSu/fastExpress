@@ -1,5 +1,4 @@
-import { Response, NextFunction } from "express";
-import { AuthRequest } from "@/interfaces/auth";
+import { Request, Response, NextFunction } from "express";
 import { AppError } from "@/middlewares/error-handler";
 
 /**
@@ -15,7 +14,7 @@ import { AppError } from "@/middlewares/error-handler";
  * router.post('/users', authMiddleware, rbacMiddleware('sys:user:add'), userController.create);
  */
 export const rbacMiddleware = (requiredPermission: string) => {
-  return (req: AuthRequest, res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     // 1. 检查请求对象中是否存在用户信息和权限列表
     // 如果不存在，说明 authMiddleware 未被正确调用或认证失败
     if (!req.user || !req.permissions) {

@@ -1,11 +1,8 @@
 import { Router } from 'express';
 import { TaskController } from '@/controllers/task.controller';
-import { authMiddleware } from '@/middlewares/auth.middleware';
 import { rbacMiddleware } from '@/middlewares/rbac.middleware';
 
 const router = Router();
-
-router.use(authMiddleware);
 
 // #region 任务测试接口
 

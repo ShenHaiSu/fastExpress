@@ -1,11 +1,8 @@
 import { Router } from 'express';
 import { RoleController } from '@/controllers/role.controller';
-import { authMiddleware } from '@/middlewares/auth.middleware';
 import { rbacMiddleware } from '@/middlewares/rbac.middleware';
 
 const router = Router();
-
-router.use(authMiddleware);
 
 router.get('/', rbacMiddleware('role:list'), RoleController.getAll);
 router.post('/', rbacMiddleware('role:create'), RoleController.create);
