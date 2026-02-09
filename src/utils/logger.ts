@@ -1,6 +1,6 @@
+import "winston-daily-rotate-file";
 import winston from "winston";
 import { config } from "@/config/env";
-import path from "path";
 import fs from "fs-extra";
 
 // #region 全局日志配置
@@ -10,10 +10,22 @@ const logDir = config.LOG_DIR || "./logs";
 fs.ensureDirSync(logDir);
 
 /**
- * 自定义日志格式
+ * 自定义日志格式 (带颜色，用于控制台)
  */
-const customFormat = winston.format.printf(({ timestamp, level, message }) => {
-  return `[${timestamp}] ${level.toUpperCase()}: ${message}`;
+const consoleFormat = winston.format.combine(
+  winston.format.colorize(),
+  winston.format.printf(({ timestamp, level, message }) => {
+    return `[${timestamp}] ${level}: ${message}`;
+  }),
+);
+
+/**
+ * 自定义日志格式 (纯文本，用于文件)
+ */
+const fileFormat = winston.format.printf(({ timestamp, level, message }) => {
+  // 移除 ANSI 颜色代码
+  const cleanMessage = typeof message === "string" ? message.replace(/\x1B\[[0-9;]*[mGJK]/g, "") : message;
+  return `[${timestamp}] ${level.toUpperCase()}: ${cleanMessage}`;
 });
 
 /**
@@ -21,19 +33,29 @@ const customFormat = winston.format.printf(({ timestamp, level, message }) => {
  */
 export const logger = winston.createLogger({
   level: config.NODE_ENV === "development" ? "debug" : "info",
-  format: winston.format.combine(winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }), customFormat),
+  format: winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
   transports: [
-    new winston.transports.Console(),
-    new winston.transports.File({
-      filename: path.join(logDir, "combined.log"),
-      maxsize: 5242880, // 5MB
-      maxFiles: 5,
+    new winston.transports.Console({
+      format: consoleFormat,
     }),
-    new winston.transports.File({
-      filename: path.join(logDir, "error.log"),
+    new winston.transports.DailyRotateFile({
+      dirname: logDir,
+      filename: "%DATE%.log",
+      datePattern: "YYYY-MM-DD",
+      zippedArchive: true,
+      maxSize: "20m",
+      maxFiles: "14d",
+      format: fileFormat,
+    }),
+    new winston.transports.DailyRotateFile({
+      dirname: logDir,
+      filename: "error-%DATE%.log",
+      datePattern: "YYYY-MM-DD",
       level: "error",
-      maxsize: 5242880, // 5MB
-      maxFiles: 5,
+      zippedArchive: true,
+      maxSize: "20m",
+      maxFiles: "14d",
+      format: fileFormat,
     }),
   ],
 });
