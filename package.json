@@ -9,7 +9,7 @@
     "build-dev": "ts-node scripts/build.ts --dev",
     "build-prod": "ts-node scripts/build.ts",
     "type-check": "tsc --noEmit",
-    "start": "node dist/server.js"
+    "start": "node --enable-source-maps dist/server.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
