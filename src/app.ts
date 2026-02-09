@@ -19,11 +19,19 @@ app.use(express.urlencoded({ extended: true }));
 // #region 路由配置
 
 import taskRoutes from '@/routes/task.route';
+import authRoutes from '@/routes/auth.route';
+import userRoutes from '@/routes/user.route';
+import roleRoutes from '@/routes/role.route';
+import permissionRoutes from '@/routes/permission.route';
 
 app.get('/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date() });
 });
 
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/roles', roleRoutes);
+app.use('/api/permissions', permissionRoutes);
 app.use('/api/tasks', taskRoutes);
 
 // #endregion

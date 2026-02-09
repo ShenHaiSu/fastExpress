@@ -1,6 +1,7 @@
 import { Knex } from "knex";
 import { ExampleSchemaSync } from "@/database/schema/example";
 import { TaskSchemaSync } from "@/database/schema/task";
+import { UserSchemaSync } from "@/database/schema/user";
 import { getMysqlKnex, getPgKnex, getSqliteKnex } from "@/database/knex";
 import { AppConfig } from "@/interfaces/config";
 import { log } from "@/utils/logger";
@@ -38,7 +39,8 @@ export class SchemaSyncService {
 
     const schemas = [
         ExampleSchemaSync,
-        TaskSchemaSync
+        TaskSchemaSync,
+        UserSchemaSync
     ];
 
     try {

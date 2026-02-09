@@ -25,4 +25,9 @@ export interface AppConfig {
   TASK_PAYLOAD_DIR: string;
   TASK_OUTPUT_DIR: string;
   LOG_DIR: string;
+  
+  JWT: {
+    SECRET: string;
+    EXPIRES_IN: string;
+  };
 }

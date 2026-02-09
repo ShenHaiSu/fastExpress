@@ -63,6 +63,11 @@ export const loadConfig = (customEnvPath?: string): AppConfig => {
     TASK_PAYLOAD_DIR: process.env.TASK_PAYLOAD_DIR || './task/payloads',
     TASK_OUTPUT_DIR: process.env.TASK_OUTPUT_DIR || './task_output',
     LOG_DIR: process.env.LOG_DIR || './logs',
+
+    JWT: {
+      SECRET: process.env.JWT_SECRET || 'fast-express-secret-key',
+      EXPIRES_IN: process.env.JWT_EXPIRES_IN || '24h',
+    },
   };
 };
 

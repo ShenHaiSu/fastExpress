@@ -1,6 +1,7 @@
 import { AppConfig } from "@/interfaces/config";
 import { Knex, knex } from "knex";
 import path from "path";
+import fs from "fs";
 
 // #region Knex 实例配置
 
@@ -41,7 +42,13 @@ export const getPgKnex = (config: AppConfig): Knex => {
  */
 export const getSqliteKnex = (config: AppConfig, dbName?: string): Knex => {
   const filename = dbName || config.SQLITE.MAIN_DB_NAME;
-  const dbPath = path.resolve(process.cwd(), config.SQLITE.DB_DIR, filename);
+  const dbDir = path.resolve(process.cwd(), config.SQLITE.DB_DIR);
+  
+  if (!fs.existsSync(dbDir)) {
+    fs.mkdirSync(dbDir, { recursive: true });
+  }
+
+  const dbPath = path.join(dbDir, filename);
   return knex({
     client: "sqlite3",
     connection: {

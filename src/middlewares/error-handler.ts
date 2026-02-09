@@ -2,6 +2,13 @@ import { Request, Response, NextFunction } from "express";
 import { log } from "@/utils/logger";
 import { ZodError } from 'zod';
 
+export class AppError extends Error {
+  constructor(public message: string, public status: number = 500) {
+    super(message);
+    this.name = 'AppError';
+  }
+}
+
 // #region 全局错误处理中间件
 
 /**
