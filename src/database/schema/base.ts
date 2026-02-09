@@ -47,14 +47,50 @@ export abstract class SchemaSyncBase {
                 if (prop === "foreign") {
                   // 拦截外键定义，保存到延迟执行数组中
                   return (...args: any[]) => {
-                    foreignKeyActions.push((t) =>
-                      t
-                        .foreign(args[0])
-                        .references(args[1] || args[0])
-                        .inTable(args[2] || ""),
-                    );
-                    // 返回 target 以便链式调用，但实际上我们剥离了它
-                    return target;
+                    const columns = args[0];
+                    const foreignKeyName = args[1];
+                    
+                    // 存储链式调用的参数
+                    let refColumns: any = null;
+                    let tableName: string = "";
+                    let onDelete: string = "";
+                    let onUpdate: string = "";
+                    
+                    // 创建链式调用模拟对象
+                    const chain = {
+                      references: (cols: any) => {
+                        refColumns = cols;
+                        return chain;
+                      },
+                      inTable: (table: string) => {
+                        tableName = table;
+                        return chain;
+                      },
+                      onDelete: (command: string) => {
+                        onDelete = command;
+                        return chain;
+                      },
+                      onUpdate: (command: string) => {
+                        onUpdate = command;
+                        return chain;
+                      },
+                      withKeyName: (name: string) => {
+                         // 虽然 args[1] 也可以传 keyName，但 Knex 也支持 .withKeyName()
+                         // 这里简单忽略或记录都可以，通常 args[1] 够用了，或者我们需要支持它
+                         return chain;
+                      }
+                    };
+
+                    foreignKeyActions.push((t) => {
+                      let builder: any = t.foreign(columns, foreignKeyName);
+                      if (refColumns) builder = builder.references(refColumns);
+                      if (tableName) builder = builder.inTable(tableName);
+                      if (onDelete) builder = builder.onDelete(onDelete);
+                      if (onUpdate) builder = builder.onUpdate(onUpdate);
+                    });
+                    
+                    // 返回模拟的链式对象，而不是 target
+                    return chain;
                   };
                 }
                 return typeof original === "function" ? original.bind(target) : original;
