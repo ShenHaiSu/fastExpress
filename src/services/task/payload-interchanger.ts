@@ -43,7 +43,7 @@ export class PayloadInterchanger {
         await fs.remove(filePath);
       }
     } catch (error) {
-      log.error(`Failed to delete payload file: ${filePath}`, error);
+      log.error(`删除载荷文件失败: ${filePath}`, error);
     }
   }
 }

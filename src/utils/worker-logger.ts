@@ -5,9 +5,18 @@ import fs from "fs-extra";
 // #region 子进程专用日志工具
 
 /**
+ * 子进程日志接口定义
+ */
+export interface IWorkerLogger {
+  info(message: string): void;
+  error(message: string, error?: any): void;
+  warn(message: string): void;
+}
+
+/**
  * 子进程专用日志类，支持按任务 ID 隔离存储
  */
-export class WorkerLogger {
+export class WorkerLogger implements IWorkerLogger {
   private logger: winston.Logger;
 
   constructor(taskId: string | number, logDir: string) {

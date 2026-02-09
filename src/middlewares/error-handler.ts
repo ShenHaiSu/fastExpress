@@ -17,7 +17,7 @@ export const errorHandler = (err: any, req: Request, res: Response, next: NextFu
     });
   }
 
-  log.error("[Error] Global Error Handler:", err);
+  log.error("[Error] 全局错误处理:", err);
 
   const status = err.status || 500;
   const message = err.message || "Internal Server Error";

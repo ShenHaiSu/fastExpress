@@ -23,6 +23,28 @@ export class WorkerDatabase {
   public static get manager(): DatabaseManager {
     return dbManager;
   }
+
+  /**
+   * 获取 MySQL 连接池
+   */
+  public static get mysql() {
+    return dbManager.getMysql();
+  }
+
+  /**
+   * 获取 Postgres 连接池
+   */
+  public static get pgsql() {
+    return dbManager.getPgsql();
+  }
+
+  /**
+   * 获取 SQLite 连接对象
+   * @param filename 可选的文件名
+   */
+  public static async sqlite(filename?: string) {
+    return await dbManager.getSqlite(filename);
+  }
 }
 
 // 导出便捷访问

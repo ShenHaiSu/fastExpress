@@ -34,7 +34,7 @@ export class SchemaSyncService {
    * 执行所有表结构的同步
    */
   public async syncAll(): Promise<void> {
-    log.info("[SchemaSync] Starting database schema synchronization...");
+    log.info("[SchemaSync] 正在开始数据库架构同步...");
 
     const schemas = [
         ExampleSchemaSync,
@@ -47,16 +47,16 @@ export class SchemaSyncService {
           const knex = this.knexMap.get(targetDb);
           
           if (!knex) {
-              log.warn(`[SchemaSync] Skipping ${SchemaClass.name} because database '${targetDb}' is not enabled or configured.`);
+              log.warn(`[SchemaSync] 跳过 ${SchemaClass.name}，因为数据库 '${targetDb}' 未启用或未配置。`);
               continue;
           }
 
           await new SchemaClass(knex).sync();
       }
 
-      log.info("[SchemaSync] All tables synchronized successfully.");
+      log.info("[SchemaSync] 所有表已成功同步。");
     } catch (error) {
-      log.error("[SchemaSync] Schema synchronization failed:", error);
+      log.error("[SchemaSync] 架构同步失败:", error);
       throw error;
     } finally {
       // 同步完成后销毁临时连接

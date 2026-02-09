@@ -36,11 +36,11 @@ function getSSLOptions() {
 
 async function bootstrap() {
   try {
-    log.info('[Server] Starting bootstrap process...');
+    log.info('[Server] 正在启动引导流程...');
 
     // 1. 初始化数据库运行时驱动
     await dbManager.init(config);
-    log.info('[Database] Runtime driver initialized.');
+    log.info('[Database] 运行时驱动已初始化。');
 
     // 2. 执行架构同步 (DDL)
     const schemaSync = new SchemaSyncService(config);
@@ -48,7 +48,7 @@ async function bootstrap() {
 
     // 3. 启动任务管理器
     TaskManager.getInstance();
-    log.info('[TaskManager] Initialized.');
+    log.info('[TaskManager] 已初始化。');
 
     // 4. 启动服务器
     const port = config.PORT;
@@ -56,18 +56,18 @@ async function bootstrap() {
 
     if (sslOptions) {
       https.createServer(sslOptions, app).listen(port, () => {
-        log.info(`[Server] Application is running on https://localhost:${port}`);
-        log.info(`[Server] Environment: ${config.NODE_ENV}`);
+        log.info(`[Server] 应用程序正在运行在 https://localhost:${port}`);
+        log.info(`[Server] 环境: ${config.NODE_ENV}`);
       });
     } else {
       app.listen(port, () => {
-        log.info(`[Server] Application is running on http://localhost:${port}`);
-        log.info(`[Server] Environment: ${config.NODE_ENV}`);
+        log.info(`[Server] 应用程序正在运行在 http://localhost:${port}`);
+        log.info(`[Server] 环境: ${config.NODE_ENV}`);
       });
     }
 
   } catch (error) {
-    log.error('[Server] Fatal error during bootstrap:', error);
+    log.error('[Server] 引导过程中发生致命错误:', error);
     process.exit(1);
   }
 }

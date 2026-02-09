@@ -24,7 +24,7 @@ export const loadConfig = (customEnvPath?: string): AppConfig => {
     } else if (fs.existsSync(parentEnv)) {
       envPath = parentEnv;
     } else {
-      console.error('[Config] Fatal Error: .env file not found in current or parent directory.');
+      console.error('[Config] 致命错误: 在当前目录或父级目录中未找到 .env 文件。');
       process.exit(1);
     }
   }
