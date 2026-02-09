@@ -7,7 +7,43 @@ import { submitTaskSchema, getTaskSchema } from '@/schemas/task.schema';
  */
 export class TaskController {
   /**
-   * 提交任务
+   * @openapi
+   * /tasks:
+   *   post:
+   *     tags:
+   *       - Tasks
+   *     summary: 提交任务
+   *     description: 提交一个新的任务
+   *     security:
+   *       - bearerAuth: []
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               input:
+   *                 type: string
+   *                 default: Default data
+   *                 description: 任务输入数据
+   *     responses:
+   *       200:
+   *         description: 提交成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 success:
+   *                   type: boolean
+   *                 message:
+   *                   type: string
+   *                 data:
+   *                   type: object
+   *                   properties:
+   *                     taskId:
+   *                       type: string
    */
   public static async submitTask(req: Request, res: Response, next: NextFunction) {
     try {
@@ -30,7 +66,43 @@ export class TaskController {
   }
 
   /**
-   * 获取任务详情
+   * @openapi
+   * /tasks/{id}:
+   *   get:
+   *     tags:
+   *       - Tasks
+   *     summary: 获取任务详情
+   *     description: 根据 ID 获取任务详情
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *         description: 任务 ID
+   *     responses:
+   *       200:
+   *         description: 获取成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 success:
+   *                   type: boolean
+   *                 data:
+   *                   type: object
+   *                   properties:
+   *                     id:
+   *                       type: integer
+   *                     input:
+   *                       type: string
+   *                     status:
+   *                       type: string
+   *       404:
+   *         description: 任务未找到
    */
   public static async getTask(req: Request, res: Response, next: NextFunction) {
     try {
